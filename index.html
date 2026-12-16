@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AS7265x Waste Spectra Dashboard</title>
+<link rel="stylesheet" href="style.css?v=pages-1">
+</head>
+<body class="bright">
+<header class="top">
+  <div class="brand"><span class="brand-mark" aria-hidden="true">▥</span> Waste Spectra<small id="built"></small></div>
+  <nav class="tabs" id="tabs" aria-label="Dashboard navigation"></nav>
+  <select class="language-select" data-act="language" aria-label="Language">
+    <option value="en" lang="en">English</option>
+    <option value="th" lang="th">ไทย</option>
+  </select>
+</header>
+<div class="ctrl" id="ctrl"></div>
+<main id="main"><div class="loading">Loading data…</div></main>
+<div id="viewer"><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="viewer-title"></div></div>
+<dialog id="photo-dialog" aria-labelledby="photo-dialog-title"></dialog>
+<div class="tip" id="gtip"></div>
+<script src="data/meta.js"></script>
+<script src="i18n.js?v=pages-1"></script>
+<script src="app.js?v=pages-1"></script>
+</body>
+</html>
