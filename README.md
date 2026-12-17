@@ -4,10 +4,12 @@
 
 A bilingual dashboard for exploring AS7265x sensor measurements from 402 waste objects across four classes: glass, metal, paper, and plastic. Browse one reference photo per object, inspect ten measurement placements, or compare spectra under the same measurement settings. English is the default; use the language selector to switch to Thai.
 
+- [How we measured: equipment, protocol and interactive reading exercise](https://ffe111.github.io/waste-spectra-dashboard/#methods)
+- [Browse objects](https://ffe111.github.io/waste-spectra-dashboard/#gallery)
 - [P01–P10 overview](https://ffe111.github.io/waste-spectra-dashboard/#matrix)
 - [Example: OB0204, placement P03 at 460 nm](https://ffe111.github.io/waste-spectra-dashboard/#obj=OB0204&p=3&light=W&exp=E2&values=dark)
 
-This repository publishes the dashboard's processed display data and reference photos only. Some photo regions have been masked for privacy. The original measurements, original photos, placement photos, and collection logs are not included.
+This repository publishes the dashboard's processed display data, reference photos and equipment illustrations. Some photo regions have been masked for privacy. The original measurements, original photos, placement photos, and collection logs are not included.
 
 The results are exploratory. Cross-validation grouped by object is not an estimate of performance on a new collection session.
 

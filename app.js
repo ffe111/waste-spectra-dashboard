@@ -254,11 +254,11 @@ function renderCtrl() {
 /* =====================================================================
    Router / tabs
    ===================================================================== */
-const TABS = ['gallery', 'compare', 'overview', 'analysis', 'matrix', 'quality'];
+const TABS = ['home', 'methods', 'gallery', 'compare', 'overview', 'analysis', 'matrix', 'quality'];
 const FINDINGS_TABS = [['overview', 'findingsSummary'], ['analysis', 'analysisDetails'], ['matrix', 'readingsMatrix'], ['quality', 'tabQuality']];
 function renderTabs() {
-  const active = S.tab === 'gallery' || S.tab === 'compare' ? S.tab : 'overview';
-  $('#tabs').innerHTML = [['gallery', 'explore'], ['compare', 'compare'], ['overview', 'findings']].map(([k, label]) => `<button class="${active === k ? 'on' : ''}" ${active === k ? 'aria-current="page"' : ''} data-act="tab" data-v="${k}">${msg(label)}${k === 'compare' && S.cmp.length ? `<span class="cmp-badge">${S.cmp.length}</span>` : ''}</button>`).join('');
+  const active = FINDINGS_TABS.some(([k]) => k === S.tab) ? 'overview' : S.tab;
+  $('#tabs').innerHTML = [['home', 'homeNav'], ['methods', 'methodNav'], ['gallery', 'explore'], ['compare', 'compare'], ['overview', 'findings']].map(([k, label]) => `<button class="${active === k ? 'on' : ''}" ${active === k ? 'aria-current="page"' : ''} data-act="tab" data-v="${k}">${msg(label)}${k === 'compare' && S.cmp.length ? `<span class="cmp-badge">${S.cmp.length}</span>` : ''}</button>`).join('');
 }
 function renderFindingsNav() {
   if (!FINDINGS_TABS.some(([k]) => k === S.tab)) return '';
@@ -295,7 +295,7 @@ async function render() {
   const version = ++renderVersion, post = [], main = $('#main');
   renderLanguage(); renderTabs(); renderCtrl();
   try {
-    const fn = { overview: rOverview, gallery: rGallery, matrix: rMatrix, compare: rCompare, analysis: rAnalysis, quality: rQuality }[S.tab];
+    const fn = { home: Guide.home, methods: Guide.methods, overview: rOverview, gallery: rGallery, matrix: rMatrix, compare: rCompare, analysis: rAnalysis, quality: rQuality }[S.tab];
     const html = await fn(post);
     if (version !== renderVersion) return;
     const previousMatrix = $('.matrix-scroll');
@@ -305,7 +305,7 @@ async function render() {
     matrixObserver?.disconnect();
     matrixObserver = null;
     if (previousMatrix) $('#gtip').style.display = 'none';
-    main.innerHTML = renderFindingsNav() + html;
+    main.innerHTML = renderFindingsNav() + Guide.context(S.tab) + html;
     const matrix = $('.matrix-scroll');
     if (matrixScroll && matrix) {
       matrix.scrollLeft = matrixScroll.x;
@@ -385,7 +385,8 @@ async function rOverview(post) {
   return `<section class="page-intro"><h1>${msg("keyFindings")}</h1><p>${msg("computedFromData")} · ${msg("datasetCount", M.objects.length)} · ${msg("shotCount")}: ${(Q.n_shots || M.objects.length * 100).toLocaleString()}</p></section>
   ${A.acc_object != null ? `<section class="card accuracy-banner"><div class="kpi"><div class="v">${pct(A.acc_object, 1)}</div><h2>${msg("objectAccuracy")}</h2></div><p>${msg("generalizationCaveat")}</p></section>` : ''}
   <div class="grid g2 findings-grid">
-    <section><h2>${msg("measuredTitle")}</h2>${findingCards(highlights)}</section>
+    <section><h2>${msg("measuredTitle")}</h2>${findingCards(highlights)}
+      <aside class="g-note"><b>${msg('interpretationTitle')}</b> · ${msg('interpretationText')}</aside></section>
     <section><h2>${msg("caveatsTitle")}</h2>${findingCards(cautions)}</section>
   </div>
   <div class="grid g2 findings-grid">
@@ -736,6 +737,7 @@ function renderViewer() {
           <p class="how chart-note">${S.log ? msg("logPlotHint") : !p && !v.all ? msg("viewerBandNote") : msg("chartScaleHint")}</p>` : `
           <table class="t reading-table"><thead><tr><th scope="col">${msg("wavelength")} (nm)</th><th scope="col">${label} · ${unitLabel()}</th></tr></thead><tbody>${WL.map((w, i) => `<tr><th scope="row">${w}</th><td>${nf(current[i])}</td></tr>`).join('')}</tbody></table>
           <details class="disclosure" data-panel="grid" ${v.grid ? 'open' : ''}><summary>${msg("viewerTable")}</summary>${heat}</details>`}
+        ${Guide.help()}
         ${measurementSettings('viewer-settings', v.settings)}
       </section>
       ${v.tab === 'graph' ? conditionOverview(id) : ''}
@@ -1004,6 +1006,7 @@ function galleryChange(values) {
 }
 const ACT = {
   tab: v => setTab(v.v),
+  guide: (d, el) => Guide.act(d, el),
   illum: d => { S.illum = d.v; rerender(); }, exp: d => { S.exp = d.v; rerender(); },
   open: (d, el) => {
     if (!Object.hasOwn(O, d.id)) return;
@@ -1146,7 +1149,7 @@ async function syncRoute(initial = false) {
   }
   hideViewer();
   const [path] = hash.split('&');
-  const navigation = TABS.includes(path) ? path : 'gallery';
+  const navigation = TABS.includes(path) ? path : 'home';
   if (path === 'compare' && params.has('add')) {
     S.cmp = [...new Set(params.get('add').split(',').filter(i => Object.hasOwn(O, i)))].slice(0, 8);
     S.cmpMode = 'basket';
